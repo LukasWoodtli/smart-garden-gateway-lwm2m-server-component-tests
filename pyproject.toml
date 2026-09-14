@@ -1,0 +1,25 @@
+[project]
+name = "lwm2m-server-component-tests"
+version = "0.1.0"
+description = "Testing the LwM2M server as a black box component"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiocoap>=0.4.17",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+]
+
+[tool.poetry]
+package-mode = false
+
+[tool.pytest.ini_options]
+log_cli = true
+log_cli_level = "INFO"
+asyncio_mode = "auto"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.21",
+]
+
