@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 GARDENA GmbH
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The LwM2M server implementation under test.
 
 The component tests run against one or more server implementations per test

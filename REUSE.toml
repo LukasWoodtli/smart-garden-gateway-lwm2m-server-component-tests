@@ -1,0 +1,17 @@
+version = 1
+
+[[annotations]]
+path = [
+  "README.md",
+  ".python-version",
+]
+SPDX-FileCopyrightText = "2026 GARDENA GmbH"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = [
+  "poetry.lock",
+  "uv.lock",
+]
+SPDX-FileCopyrightText = "NONE"
+SPDX-License-Identifier = "CC0-1.0"

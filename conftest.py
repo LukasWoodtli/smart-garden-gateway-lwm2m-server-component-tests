@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 GARDENA GmbH
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Pytest fixtures for running an LwM2M server implementation on loopback."""
 
 import logging

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 GARDENA GmbH
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Minimal LwM2M client based on aiocoap, for driving the lwm2mserver in tests."""
 
 from aiocoap import Context, Message
