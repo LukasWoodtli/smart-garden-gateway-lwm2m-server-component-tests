@@ -15,7 +15,9 @@ DEVICE_SD_FIELD = f'device="{DEVICE_ID}"'
 NOT_INCLUDED = "Device registered but is not included. Sending factory reset"
 
 
-async def test_registration_of_not_included_device_triggers_factory_reset(lwm2m_server: Lwm2mServer):
+async def test_registration_of_not_included_device_triggers_factory_reset(
+    lwm2m_server: Lwm2mServer,
+):
     async with Lwm2mClient(lwm2m_server.uri, ENDPOINT) as client:
         response = await client.register()
 

@@ -87,7 +87,9 @@ class Lwm2mServer:
             if text in logs:
                 return logs
             if time.monotonic() >= deadline:
-                raise AssertionError(f"{text!r} did not show up in the log within {timeout}s:\n{logs}")
+                raise AssertionError(
+                    f"{text!r} did not show up in the log within {timeout}s:\n{logs}"
+                )
             time.sleep(0.05)
 
 
@@ -108,11 +110,15 @@ def _wait_for_startup(process: subprocess.Popen, log_file: Path, impl) -> None:
     while time.monotonic() < deadline:
         logs = log_file.read_text() if log_file.exists() else ""
         if process.poll() is not None:
-            raise RuntimeError(f"{impl.name} server exited early (rc={process.returncode}):\n{logs}")
+            raise RuntimeError(
+                f"{impl.name} server exited early (rc={process.returncode}):\n{logs}"
+            )
         if impl.startup_marker in logs:
             return
         time.sleep(0.05)
-    raise TimeoutError(f"{impl.name} server did not start within {impl.startup_timeout}s:\n{logs}")
+    raise TimeoutError(
+        f"{impl.name} server did not start within {impl.startup_timeout}s:\n{logs}"
+    )
 
 
 @pytest.fixture(scope="session")
