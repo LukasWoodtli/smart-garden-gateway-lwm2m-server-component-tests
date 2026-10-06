@@ -19,14 +19,14 @@ from tfw.rust_server_sut import RustServer
 
 logger = logging.getLogger(__name__)
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent
 
 #: Maps a ``--server`` name to its SUT class, its default checkout path (a
 #: sibling directory of this repository) and the CLI option that overrides
 #: that path.
 SERVER_IMPLS = {
-    "python": (PythonServer, REPO_ROOT / "sg-bnw-lwm2m-server", "python_server_path"),
-    "rust": (RustServer, REPO_ROOT / "lwm2mserver-rs", "rust_server_path"),
+    "python": (PythonServer, REPO_ROOT.parent / "sg-bnw-lwm2m-server", "python_server_path"),
+    "rust": (RustServer, REPO_ROOT.parent / "smart-garden-gateway-lwm2m-server-rs", "rust_server_path"),
 }
 
 
@@ -44,7 +44,7 @@ def pytest_addoption(parser):
     parser.addoption(
         "--rust-server-path",
         default=None,
-        help="Path to the lwm2mserver-rs checkout (default: sibling directory).",
+        help="Path to the smart-garden-gateway-lwm2m-server-rs checkout (default: sibling directory).",
     )
 
 

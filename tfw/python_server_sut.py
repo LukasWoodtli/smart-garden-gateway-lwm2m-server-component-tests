@@ -10,6 +10,9 @@ import json
 import subprocess
 from pathlib import Path
 from typing import IO
+import logging
+
+logger = logging.getLogger(__name__)
 
 # Arbitrary 16-byte key, hex encoded, passed to implementations that need one.
 TEST_NETWORK_KEY = "000102030405060708090a0b0c0d0e0f"
@@ -36,9 +39,10 @@ class PythonServer:
     def build(self) -> None:
         """Install the server, including its native wakaama extension. Called once per test
         session."""
+        cmd = ["poetry", "run", "pip", "install", "-e", str(self.project_root)]
+        logger.info("Building Python server with command: %s", " ".join(cmd))
         subprocess.run(
-            ["poetry", "install"],
-            cwd=self.project_root,
+            cmd,
             check=True,
             stdin=subprocess.DEVNULL,
         )
