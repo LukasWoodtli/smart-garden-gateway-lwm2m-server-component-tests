@@ -38,6 +38,9 @@ class PythonServer:
         """``project_root`` is the checkout of ``sg-bnw-lwm2m-server`` to build and run."""
         self.project_root = project_root
 
+    def bnw_socket_dir(self, work_dir: Path) -> Path:
+        return work_dir
+
     def build(self) -> None:
         """Install the server, including its native wakaama extension, into the venv that
         runs the tests. Called once per test session."""
@@ -85,6 +88,9 @@ class PythonServer:
                 str(key_file),
                 "--state-storage",
                 str(work_dir),
+                # The tests talk to the server over unicast ::1. Without this flag, the
+                # server drops every bootstrap request (lwm2mserver.py:770-776).
+                "--unicast-bootstrap",
             ],
             cwd=self.project_root,
             env=_test_venv_environment(),

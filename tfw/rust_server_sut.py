@@ -41,6 +41,11 @@ class RustServer:
         self.project_root = project_root
         self.binary = project_root / "target" / "debug" / "lwm2mserver-rs"
 
+    def bnw_socket_dir(self, work_dir: Path) -> Path:
+        # Ignores work_dir: DEFAULT_SOCKET_PATH and DEFAULT_EVENT_SOCKET_PATH are hard-coded
+        # to /tmp in the Rust source (src/ipc/command.rs, src/ipc/event.rs).
+        return Path("/tmp")
+
     def build(self) -> None:
         """Build the server. Called once per test session."""
         subprocess.run(["cargo", "build"], cwd=self.project_root, check=True)

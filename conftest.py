@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from tfw.bnw_rpc import BnwCommandClient, BnwEventClient
 from tfw.python_server_sut import PythonServer
 from tfw.rust_server_sut import RustServer
 
@@ -167,3 +168,17 @@ def lwm2m_server(server_impl, tmp_path: Path):
             except subprocess.TimeoutExpired:
                 process.kill()
                 process.wait()
+
+
+@pytest.fixture
+async def bnw_command_client(server_impl, lwm2m_server, tmp_path):
+    socket_dir = server_impl.bnw_socket_dir(tmp_path)
+    async with BnwCommandClient(socket_dir / "lwm2mserver-command.ipc") as client:
+        yield client
+
+
+@pytest.fixture
+async def bnw_event_client(server_impl, lwm2m_server, tmp_path):
+    socket_dir = server_impl.bnw_socket_dir(tmp_path)
+    async with BnwEventClient(socket_dir / "lwm2mserver-event.ipc") as client:
+        yield client
