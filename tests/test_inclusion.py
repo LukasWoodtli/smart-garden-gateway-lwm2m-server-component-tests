@@ -8,7 +8,6 @@ from collections.abc import Callable
 import aiocoap
 import pytest
 
-from tfw.bnw_rpc import BnwCommandClient, BnwEventClient
 from tfw.coap_peer import CoapPeer
 from tfw.inclusion import TEST_DEVICE_ENDPOINT, include_device
 
@@ -23,11 +22,8 @@ REGISTERED_INCLUDED = f'device="{DEVICE_NAME}"] Device registered\n'
 FAST_TIMEOUT = 0.3
 
 
-class FakeEvents(BnwEventClient):
+class FakeEvents:
     """Returns the includable_device event at once."""
-
-    def __init__(self) -> None:
-        pass
 
     async def wait_for_event(
         self, predicate: Callable[[dict], bool], timeout: float = 5.0
@@ -41,7 +37,7 @@ class FakeEvents(BnwEventClient):
         return event
 
 
-class FakeCommands(BnwCommandClient):
+class FakeCommands:
     """Records each command and reports success."""
 
     def __init__(self) -> None:

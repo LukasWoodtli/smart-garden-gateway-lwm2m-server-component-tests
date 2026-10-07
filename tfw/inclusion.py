@@ -6,12 +6,12 @@
 
 import asyncio
 import contextlib
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
+from typing import Protocol
 
 import aiocoap
 from aiocoap.numbers.codes import Code
 
-from tfw.bnw_rpc import BnwCommandClient, BnwEventClient
 from tfw.coap_peer import CoapPeer, IncomingRequest
 
 TEST_DEVICE_ENDPOINT = "urn:dev:sg:301400000000004000000047"
@@ -43,11 +43,31 @@ _LINK_FORMAT = 40
 _ENDPOINT_PREFIX = "urn:dev:sg:"
 
 
+class EventSource(Protocol):
+    """The part of BnwEventClient that the inclusion uses."""
+
+    async def wait_for_event(
+        self, predicate: Callable[[dict], bool], timeout: float = 5.0
+    ) -> dict: ...
+
+
+class CommandSender(Protocol):
+    """The part of BnwCommandClient that the inclusion uses."""
+
+    async def send(
+        self,
+        op: str,
+        entity: dict,
+        payload: dict | None = None,
+        metadata: dict | None = None,
+    ) -> dict: ...
+
+
 async def include_device(
     peer: CoapPeer,
     server_uri: str,
-    events: BnwEventClient,
-    commands: BnwCommandClient,
+    events: EventSource,
+    commands: CommandSender,
     endpoint: str = TEST_DEVICE_ENDPOINT,
     security_object: bytes = TEST_DEVICE_SECURITY_OBJECT,
     timeout: float = 10.0,
@@ -57,8 +77,8 @@ async def include_device(
     Server requests that arrive after the registration stay in the peer's queue.
     """
     await _request_inclusion(peer, server_uri, endpoint, security_object, timeout)
-    await _approve_inclusion(events, commands, endpoint, timeout)
-    response = await _within(
+    await approve_inclusion(events, commands, endpoint, timeout)
+    response = await within(
         "second bootstrap request",
         peer.request(_bootstrap_request(endpoint), server_uri),
         timeout,
@@ -68,7 +88,7 @@ async def include_device(
     return await _register(peer, server_uri, endpoint, timeout)
 
 
-async def _within[T](step: str, awaitable: Awaitable[T], timeout: float) -> T:
+async def within[T](step: str, awaitable: Awaitable[T], timeout: float) -> T:
     """Await `awaitable`, and raise a TimeoutError that names `step` if it takes too long."""
     try:
         return await asyncio.wait_for(awaitable, timeout)
@@ -113,9 +133,7 @@ async def _request_inclusion(
 async def _answer_security_object_read(
     peer: CoapPeer, security_object: bytes, timeout: float
 ) -> None:
-    incoming = await _within(
-        "waiting for GET /0/0", peer.next_request(timeout), timeout
-    )
+    incoming = await within("waiting for GET /0/0", peer.next_request(timeout), timeout)
     if incoming.message.code != Code.GET or _path(incoming) != "0/0":
         raise AssertionError(f"expected GET /0/0, got {_describe(incoming)}")
     incoming.respond(
@@ -125,9 +143,10 @@ async def _answer_security_object_read(
     )
 
 
-async def _approve_inclusion(
-    events: BnwEventClient, commands: BnwCommandClient, endpoint: str, timeout: float
+async def approve_inclusion(
+    events: EventSource, commands: CommandSender, endpoint: str, timeout: float
 ) -> None:
+    """Wait for the includable_device event of `endpoint` and execute its include."""
     device_name = endpoint.removeprefix(_ENDPOINT_PREFIX)
 
     def is_includable_device(event: dict) -> bool:
@@ -135,13 +154,13 @@ async def _approve_inclusion(
         identifier = event.get("payload", {}).get("identifier", {}).get("vs")
         return path.startswith("includable_device/") and identifier == device_name
 
-    event = await _within(
+    event = await within(
         "waiting for the includable_device event",
         events.wait_for_event(is_includable_device, timeout),
         timeout,
     )
     instance_id = event["entity"]["path"].split("/")[1]
-    response = await _within(
+    response = await within(
         "inclusion approval",
         commands.send(
             "execute",
@@ -160,7 +179,7 @@ async def _approve_inclusion(
 async def _answer_bootstrap_writes(peer: CoapPeer, timeout: float) -> None:
     """Acknowledge the server's bootstrap DELETEs and PUTs until bootstrap finish."""
     while True:
-        incoming = await _within(
+        incoming = await within(
             "waiting for bootstrap writes", peer.next_request(timeout), timeout
         )
         code = incoming.message.code
@@ -185,7 +204,7 @@ async def _register(
         content_format=_LINK_FORMAT,
         payload=_REGISTRATION_LINKS,
     )
-    response = await _within("registration", peer.request(request, server_uri), timeout)
+    response = await within("registration", peer.request(request, server_uri), timeout)
     _expect_code(response, Code.CREATED, "registration")
     return "/".join(response.opt.location_path)
 
