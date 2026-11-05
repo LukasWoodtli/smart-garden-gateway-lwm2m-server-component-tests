@@ -8,7 +8,9 @@ under test.
 
 import json
 import logging
+import os
 import subprocess
+import sys
 from pathlib import Path
 from typing import IO
 
@@ -37,12 +39,22 @@ class PythonServer:
         self.project_root = project_root
 
     def build(self) -> None:
-        """Install the server, including its native wakaama extension. Called once per test
-        session."""
-        cmd = ["poetry", "run", "pip", "install", "-e", str(self.project_root)]
+        """Install the server, including its native wakaama extension, into the venv that
+        runs the tests. Called once per test session."""
+        logger.debug("Uninstall lwm2mserver first")
+        subprocess.run(
+            [sys.executable, "-m", "pip", "uninstall", "-y", "lwm2mserver"],
+            check=False,
+            stdin=subprocess.DEVNULL,
+        )
+        # Installs the server's dependencies and the server itself in editable mode. The
+        # build script of the server builds the wakaama extension.
+        cmd = ["poetry", "install", "--only", "main"]
         logger.info("Building Python server with command: %s", " ".join(cmd))
         subprocess.run(
             cmd,
+            cwd=self.project_root,
+            env=_test_venv_environment(),
             check=True,
             stdin=subprocess.DEVNULL,
         )
@@ -75,6 +87,7 @@ class PythonServer:
                 str(work_dir),
             ],
             cwd=self.project_root,
+            env=_test_venv_environment(),
             stdout=log,
             stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,
@@ -82,3 +95,8 @@ class PythonServer:
 
     def __repr__(self) -> str:
         return f"<{type(self).__name__} {self.name!r}>"
+
+
+def _test_venv_environment() -> dict[str, str]:
+    """Make Poetry use the venv that runs the tests instead of the server's own venv."""
+    return {**os.environ, "VIRTUAL_ENV": sys.prefix}
