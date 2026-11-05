@@ -26,8 +26,16 @@ REPO_ROOT = Path(__file__).resolve().parent
 #: sibling directory of this repository) and the CLI option that overrides
 #: that path.
 SERVER_IMPLS = {
-    "python": (PythonServer, REPO_ROOT.parent / "sg-bnw-lwm2m-server", "python_server_path"),
-    "rust": (RustServer, REPO_ROOT.parent / "smart-garden-gateway-lwm2m-server-rs", "rust_server_path"),
+    "python": (
+        PythonServer,
+        REPO_ROOT.parent / "sg-bnw-lwm2m-server",
+        "python_server_path",
+    ),
+    "rust": (
+        RustServer,
+        REPO_ROOT.parent / "smart-garden-gateway-lwm2m-server-rs",
+        "rust_server_path",
+    ),
 }
 
 
