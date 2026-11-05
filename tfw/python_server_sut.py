@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2026 GARDENA GmbH
+# SPDX-FileCopyrightText: GARDENA GmbH
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 

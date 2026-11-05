@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: GARDENA GmbH
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
 # Black box tests of the LwM2M Server
 
 This directory contains black box tests for the LwM2M Server.
