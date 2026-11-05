@@ -7,3 +7,5 @@
 __pycache__/
 .pytest_cache/
 .idea/
+# Written by the ty pre-commit hook (it runs through uv). The project uses Poetry.
+uv.lock
