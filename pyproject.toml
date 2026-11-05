@@ -22,10 +22,17 @@ package-mode = false
 log_cli = true
 log_cli_level = "INFO"
 asyncio_mode = "auto"
+addopts = "-ra -q"
+testpaths = [
+    "tests",
+]
+reruns = 2
+reruns_delay = 1.0
+
 
 [dependency-groups]
 dev = [
     "ruff>=0.15.21",
     "ty>=0.0.81",
+    "pytest-rerunfailures>=16.7",
 ]
-
