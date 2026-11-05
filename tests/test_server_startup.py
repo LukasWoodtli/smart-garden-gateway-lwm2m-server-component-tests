@@ -7,6 +7,7 @@ import errno
 import socket
 
 import pytest
+
 from conftest import Lwm2mServer
 
 

@@ -8,10 +8,10 @@ under test.
 """
 
 import json
+import logging
 import subprocess
 from pathlib import Path
 from typing import IO
-import logging
 
 logger = logging.getLogger(__name__)
 

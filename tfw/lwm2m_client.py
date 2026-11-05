@@ -5,6 +5,8 @@
 
 """Minimal LwM2M client based on aiocoap, for driving the lwm2mserver in tests."""
 
+from typing import Self
+
 from aiocoap import Context, Message
 from aiocoap.numbers import media_types_rev
 from aiocoap.numbers.codes import Code
@@ -31,7 +33,7 @@ class Lwm2mClient:
         self.registration_path: str | None = None
         self._context: Context | None = None
 
-    async def __aenter__(self) -> "Lwm2mClient":
+    async def __aenter__(self) -> Self:
         self._context = await Context.create_client_context()
         return self
 

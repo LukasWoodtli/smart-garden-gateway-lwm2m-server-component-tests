@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from aiocoap.numbers.codes import Code
+
 from conftest import Lwm2mServer
 from tfw.lwm2m_client import Lwm2mClient
 
