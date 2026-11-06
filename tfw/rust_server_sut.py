@@ -71,6 +71,8 @@ class RustServer:
                 f"coap://[::1]:{port}",
                 "--lb-key-file",
                 str(key_file),
+                "--state-storage",
+                str(work_dir),
                 "--no-encryption",
             ],
             stdout=log,
