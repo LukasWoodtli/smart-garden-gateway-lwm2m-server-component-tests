@@ -9,22 +9,12 @@ import asyncio
 import aiocoap
 
 from tfw.coap_peer import CoapPeer
-from tfw.inclusion import TEST_DEVICE_ENDPOINT, include_device
+from tfw.device_events import DEVICE_NAME, URN, strip_ts
+from tfw.inclusion import include_device
 from tfw.senml_cbor import encode_senml
 
-DEVICE_NAME = TEST_DEVICE_ENDPOINT.removeprefix("urn:dev:sg:")
-URN = "urn:oma:lwm2m:x:32765:0.0"
 SENML_CBOR = 112
 OBJECT_BASE = "/32765/"
-
-
-def strip_ts(payload):
-    """Remove every "ts" key (the server time) at any depth."""
-    if isinstance(payload, dict):
-        return {k: strip_ts(v) for k, v in payload.items() if k != "ts"}
-    if isinstance(payload, list):
-        return [strip_ts(v) for v in payload]
-    return payload
 
 
 def read_entity(path: str) -> dict:
