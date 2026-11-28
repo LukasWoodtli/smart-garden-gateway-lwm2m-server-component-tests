@@ -36,9 +36,13 @@ class RustServer:
     #: How long to wait for ``startup_marker`` to show up, in seconds.
     startup_timeout = 10.0
 
-    def __init__(self, project_root: Path) -> None:
-        """``project_root`` is the checkout of ``lwm2mserver-rs`` to build and run."""
+    def __init__(self, project_root: Path, ipso_directory: Path) -> None:
+        """``project_root`` is the checkout of ``lwm2mserver-rs`` to build and run.
+
+        ``ipso_directory`` holds the IPSO object definitions (XML) the server loads.
+        """
         self.project_root = project_root
+        self.ipso_directory = ipso_directory
         self.binary = project_root / "target" / "debug" / "lwm2mserver-rs"
 
     def bnw_socket_dir(self, work_dir: Path) -> Path:
@@ -74,6 +78,8 @@ class RustServer:
                 "--state-storage",
                 str(work_dir),
                 "--no-encryption",
+                "--ipso-directories",
+                str(self.ipso_directory),
             ],
             stdout=log,
             stderr=subprocess.STDOUT,
