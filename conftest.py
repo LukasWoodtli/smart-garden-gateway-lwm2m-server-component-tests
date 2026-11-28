@@ -141,7 +141,17 @@ def server_impl(request):
     if not path.is_dir():
         raise pytest.UsageError(f"{request.param} server path {path} does not exist.")
 
-    server = impl_cls(project_root=path)
+    extra = {}
+    if request.param == "rust":
+        # The Rust server reads the IPSO definitions of the Python checkout.
+        python_default = SERVER_IMPLS["python"][1]
+        python_path = Path(
+            request.config.getoption("python_server_path") or python_default
+        )
+        extra["ipso_directory"] = (
+            python_path / "lwm2mserver_registry" / "ipso_registry" / "definitions"
+        )
+    server = impl_cls(project_root=path, **extra)
     server.build()
     return server
 
