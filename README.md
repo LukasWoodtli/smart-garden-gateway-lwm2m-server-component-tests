@@ -15,5 +15,5 @@ over domain sockets.
 ## IPSO definitions for the Rust server
 
 With `--server rust`, the Rust server reads its IPSO object definitions from the
-Python checkout (`lwm2mserver_registry/ipso_registry/definitions`). The Python
-server path must exist, even if only the Rust server runs.
+`ipso-registry` submodule of its checkout (`ipso-registry/definitions`). Run
+`git submodule update --init` in the Rust server checkout first.
